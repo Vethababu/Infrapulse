@@ -11,8 +11,8 @@ InfraPulse is a hackathon prototype built for demonstration and evaluation. All 
 Angular (PWA frontend MVP)
 
 ## Project Links
-- **Live Demo:** LIVE_URL_HERE
-- **GitHub Repository:** REPO_URL_HERE
+- **Live Demo:** https://infrapulse-beta.vercel.app
+- **GitHub Repository:** https://github.com/Vethababu/Infrapulse
 
 ---
 **Team Infraintellegence**
