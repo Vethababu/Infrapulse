@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { WorkItemService } from './services/work-item';
-import { HeroDemo } from './services/hero-demo';
 
 const TITLES: Record<string, string> = {
   overview: 'Overview',
@@ -20,7 +19,6 @@ const TITLES: Record<string, string> = {
 })
 export class App {
   protected svc = inject(WorkItemService);
-  protected demo = inject(HeroDemo);
   private router = inject(Router);
 
   protected title = signal('Overview');
@@ -52,7 +50,6 @@ export class App {
   }
 
   resetDemo(): void {
-    this.demo.stop();
     this.svc.reset();
     this.router.navigateByUrl('/tasks');
   }
