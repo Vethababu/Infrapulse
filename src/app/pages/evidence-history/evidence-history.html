@@ -1,0 +1,73 @@
+<section class="card head">
+  <div class="head-top">
+    <div>
+      <h2 class="card-title">Evidence &amp; Decision History</h2>
+      <p class="card-sub">Every upload is kept as a version. Nothing is overwritten.</p>
+    </div>
+    <div class="picker">
+      @for (w of svc.items(); track w.id) {
+        <a class="chip mono" [class.on]="w.id === id()" [routerLink]="['/history', w.id]">{{ w.id }}</a>
+      }
+    </div>
+  </div>
+  @if (item(); as w) {
+    <div class="summary">
+      <div>
+        <h3>{{ w.activity }} <span class="muted">· {{ w.vendorName }} · {{ w.zoneName }} ({{ w.pincode }})</span></h3>
+      </div>
+      <span [class]="'badge ' + tone[w.state]">{{ label[w.state] }}</span>
+    </div>
+    <app-step-tracker [state]="w.state" />
+  }
+</section>
+
+<div class="cols">
+  <section class="stack">
+    @for (e of versions(); track e.version) {
+      <article class="card version">
+        <img [src]="e.photoDataUrl" alt="Evidence version {{ e.version }}" />
+        <div class="stack">
+          <div class="v-head">
+            <span class="mono vnum">v{{ e.version }}</span>
+            @if (e.decision) {
+              <span [class]="'badge ' + (e.decision.outcome === 'Approved' ? 'success' : 'warn')">{{ e.decision.outcome === 'Approved' ? 'Verified' : 'Returned' }}</span>
+            } @else {
+              <span class="badge info">Awaiting review</span>
+            }
+            <span class="badge" [class]="'badge ' + (e.ai.score >= 85 ? 'success' : 'danger')">AI {{ e.ai.score }}%</span>
+          </div>
+          <div class="kv">
+            <div><div class="k">GPS</div><div class="v mono">{{ e.lat | number: '1.4-4' }}, {{ e.lng | number: '1.4-4' }} (±{{ e.accuracyM }} m)</div></div>
+            <div><div class="k">Device → upload</div><div class="v">{{ e.capturedAt | date: 'HH:mm:ss' }} → {{ e.uploadedAt | date: 'HH:mm:ss' }}</div></div>
+          </div>
+          @if (e.notes) { <p class="small">📝 {{ e.notes }}</p> }
+          @if (e.decision) {
+            <div class="decision" [class.ok]="e.decision.outcome === 'Approved'">
+              <p class="eyebrow">{{ e.decision.inspector }} · {{ e.decision.decidedAt | date: 'd MMM, HH:mm' }}</p>
+              “{{ e.decision.remarks }}”
+            </div>
+          }
+        </div>
+      </article>
+    } @empty {
+      <div class="card empty"><b>No evidence yet</b>Versions appear here after the site engineer uploads.</div>
+    }
+  </section>
+
+  <section class="card trail">
+    <h3 class="card-title">Audit trail</h3>
+    <p class="card-sub">All work items, newest first</p>
+    <ol>
+      @for (a of trail(); track $index) {
+        <li [class]="a.tone">
+          <span class="dot"></span>
+          <div>
+            <p class="t"><b>{{ a.actor }}</b> · <span class="mono">{{ a.workItemId }}</span></p>
+            <p>{{ a.action }}</p>
+            <p class="time">{{ a.at | date: 'd MMM, HH:mm:ss' }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+</div>

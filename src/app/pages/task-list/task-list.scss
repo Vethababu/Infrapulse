@@ -1,0 +1,35 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+.legend { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.task { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding-top: 26px; }
+.task::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 7px; background: var(--edge, var(--line)); }
+.t-neutral { --edge: var(--accent); }
+.t-success { --edge: var(--success); }
+.t-danger { --edge: var(--hazard); }
+.t-info { --edge: var(--info); }
+.t-warn { --edge: var(--warn); }
+
+header { display: flex; justify-content: space-between; align-items: center; }
+.id { font-size: 14px; color: var(--muted); font-weight: 700; }
+.title-row { display: flex; gap: 12px; align-items: center; }
+.order {
+  width: 30px; height: 30px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line);
+  display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--muted);
+}
+h3 { font-size: 30px; font-weight: 700; }
+.meta { margin: 0; color: var(--muted); font-size: 15px; }
+
+.server-msg { animation: pop .3s ease-out; margin: 0; padding: 9px 12px; border-radius: 5px; font-size: 14.5px; }
+.server-msg.danger { background: var(--warn-soft); color: var(--warn); }
+.server-msg.success { background: var(--success-soft); color: var(--success); }
+.server-msg .mono { font-size: 11px; font-weight: 700; margin-right: 4px; }
+
+footer { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+.skeleton { height: 280px; background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: sh 1.2s infinite; }
+@keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.alert.danger { justify-content: space-between; align-items: center; }
+
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } }

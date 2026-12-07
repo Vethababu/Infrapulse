@@ -1,0 +1,87 @@
+<div class="shell" [class.menu-open]="menuOpen()">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 2.5v4.5M12 9.75v4.5M12 17v4.5"/></svg>
+      </span>
+      <span class="brand-text">InfraPulse<small>Site verification</small></span>
+    </div>
+
+    <nav aria-label="Main">
+      <p class="section">Overview</p>
+      <a routerLink="/overview" routerLinkActive="active">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Overview
+      </a>
+
+      <p class="section">On site</p>
+      <a routerLink="/tasks" routerLinkActive="active">
+        <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+        My tasks
+        @if (svc.stats().blocked) { <span class="count danger">{{ svc.stats().blocked }}</span> }
+      </a>
+      <a routerLink="/evidence/TRN-001" routerLinkActive="active">
+        <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Capture evidence
+      </a>
+
+      <p class="section">Inspection</p>
+      <a routerLink="/review" routerLinkActive="active">
+        <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+        Review queue
+        @if (svc.stats().awaitingReview) { <span class="count">{{ svc.stats().awaitingReview }}</span> }
+      </a>
+      <a routerLink="/history/TRN-001" routerLinkActive="active">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Evidence history
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      <p class="demo-flag"><span class="dot amber"></span> Demo data</p>
+      <p><span class="dot green"></span> System operational</p>
+      <button class="link" (click)="resetDemo()">Reset demo data</button>
+    </div>
+  </aside>
+
+  <div class="scrim" (click)="menuOpen.set(false)"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" (click)="menuOpen.set(!menuOpen())" aria-label="Open menu">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <h1>{{ title() }}</h1>
+      <span class="chip">Zone A, 400001</span>
+      <span class="spacer"></span>
+      @if (demo.running()) {
+        <button class="btn ghost" (click)="demo.stop()">
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg> Stop demo
+        </button>
+      } @else {
+        <button class="btn" (click)="demo.run()">
+          <svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg> Run hero demo
+        </button>
+      }
+      <button class="icon-btn" (click)="toggleTheme()" [attr.aria-label]="dark() ? 'Switch to light mode' : 'Switch to dark mode'">
+        @if (dark()) {
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        } @else {
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        }
+      </button>
+    </header>
+
+    @if (demo.running()) {
+      <div class="demo-banner" role="status">
+        <span class="step">Step {{ demo.step() }} of {{ demo.total() }}</span>
+        <span>{{ demo.text() }}</span>
+        <span class="bar"><span [style.width.%]="(demo.step() / demo.total()) * 100"></span></span>
+      </div>
+    }
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

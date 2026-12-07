@@ -1,0 +1,37 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; flex-direction: column; gap: 18px; }
+.head-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.picker { display: flex; gap: 6px; }
+.picker .chip { text-decoration: none; cursor: pointer; }
+.picker .chip.on { background: var(--accent); color: #15191d; border-color: var(--accent); }
+.summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.summary h3 { font-size: 26px; }
+.muted { color: var(--muted); font-weight: 500; font-size: 14px; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.version { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; }
+.version img { border-radius: 8px; border: 1px solid var(--line); width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.v-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.vnum { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1; margin-right: 4px; }
+.small { font-size: 14.5px; margin: 0; }
+.decision { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 8px 12px; border-radius: 0 5px 5px 0; font-size: 14.5px; }
+.decision.ok { border-color: var(--success); background: var(--success-soft); }
+
+.trail ol { list-style: none; margin: 14px 0 0; padding: 0; position: relative; }
+.trail ol::before { content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+.trail li { display: flex; gap: 12px; padding-bottom: 14px; position: relative; }
+.trail .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--info); margin-top: 4px; flex-shrink: 0; border: 2px solid var(--surface); z-index: 1; }
+.trail li.success .dot { background: var(--success); }
+.trail li.warn .dot { background: var(--warn); }
+.trail li.danger .dot { background: var(--danger); }
+.trail p { margin: 0; font-size: 14.5px; }
+.trail .t { font-size: 14px; }
+.trail .t .mono { font-size: 13px; color: var(--muted); }
+.trail .time { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 960px) {
+  .cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .version { grid-template-columns: 1fr; }
+}

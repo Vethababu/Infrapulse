@@ -1,0 +1,75 @@
+@let s = svc.stats();
+
+<header class="hero">
+  <p class="where">Zone A, pincode 400001</p>
+  <h2>{{ answer().head }}</h2>
+  <p class="sub">{{ answer().sub }}</p>
+</header>
+
+<section class="road" aria-label="Zone A work order">
+  <span class="edge top"></span>
+  <span class="edge bottom"></span>
+  <span class="centerline"></span>
+
+  <div class="lane">
+    @for (w of svc.items(); track w.id; let last = $last) {
+      <a class="seg" [routerLink]="['/history', w.id]">
+        <div class="seg-top">
+          <span class="mono id">{{ w.id }}</span>
+          <span [class]="'badge ' + tone[w.state]">{{ label[w.state] }}</span>
+        </div>
+        <h3>{{ w.activity }}</h3>
+        <p class="vendor">{{ w.vendorName }}</p>
+        <app-step-tracker [state]="w.state" [compact]="true" />
+      </a>
+
+      @if (!last) {
+        <div class="gate" [class.open]="w.state === 'Verified'" [class.locked]="w.state !== 'Verified'">
+          <p class="note">
+            @if (w.state === 'Verified') { Released } @else { Locked until the {{ w.activity.toLowerCase() }} is verified }
+          </p>
+          <span class="arm"></span>
+          <span class="post"></span>
+          <span class="tape"></span>
+        </div>
+      }
+    }
+  </div>
+</section>
+
+<section class="ledger" aria-label="Zone A totals">
+  <div><b>{{ s.total }}</b><span>Work items</span></div>
+  <div><b class="info">{{ s.inProgress }}</b><span>On site now</span></div>
+  <div><b class="warn">{{ s.awaitingReview }}</b><span>Awaiting review</span></div>
+  <div><b class="danger">{{ s.blocked }}</b><span>Locked out</span></div>
+  <div><b class="success">{{ s.verified }}</b><span>Verified</span></div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h3 class="card-title">What needs doing</h3>
+    <ul class="todo">
+      @for (a of actions(); track $index) {
+        <li>
+          <div><b>{{ a.who }}</b><span>{{ a.text }}</span></div>
+          @if (a.link) { <a class="btn ghost" [routerLink]="a.link">{{ a.cta }}</a> }
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head">
+      <h3 class="card-title">Recent activity</h3>
+      <a class="more" routerLink="/history/TRN-001">Full audit trail</a>
+    </div>
+    <ul class="activity">
+      @for (a of svc.audit().slice(0, 6); track $index) {
+        <li [class]="a.tone">
+          <span class="dot"></span>
+          <div><b>{{ a.actor }}</b> {{ a.action }}<span class="time">{{ a.at | date: 'HH:mm:ss' }}</span></div>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

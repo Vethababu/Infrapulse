@@ -1,0 +1,114 @@
+<section class="card">
+  <h2 class="card-title">Review queue</h2>
+  <p class="card-sub">{{ svc.reviewQueue().length }} evidence {{ svc.reviewQueue().length === 1 ? 'upload' : 'uploads' }} awaiting a decision. AI flags visible conditions; the inspector owns the decision.</p>
+</section>
+
+@if (selected(); as w) {
+  <div class="layout">
+    <!-- Queue -->
+    <aside class="card queue">
+      <p class="eyebrow">Queue</p>
+      @for (q of svc.reviewQueue(); track q.id) {
+        <button class="q-item" [class.active]="q.id === w.id" (click)="select(q.id)">
+          <span class="mono">{{ q.id }}</span>
+          <b>{{ q.activity }}</b>
+          <span class="muted">{{ q.vendorName }} · v{{ q.evidence.length }}</span>
+          <span class="badge warn">Review required</span>
+        </button>
+      }
+    </aside>
+
+    <!-- Detail -->
+    @if (ev(); as e) {
+      <section class="stack">
+        <div class="card stack">
+          <div class="d-head">
+            <div>
+              <p class="eyebrow">{{ e.submittedBy }}</p>
+              <h3>{{ w.activity }} <span class="mono id">{{ w.id }} · v{{ e.version }}</span></h3>
+            </div>
+            <span class="badge" [class]="'badge ' + (e.ai.score >= gate ? 'success' : 'danger')">AI {{ e.ai.score }}%</span>
+          </div>
+
+          <div class="media">
+            <img [src]="e.photoDataUrl" alt="Evidence photo from site" />
+            <div class="stack">
+              <div class="kv">
+                <div><div class="k">GPS</div><div class="v mono">{{ e.lat | number: '1.4-4' }}, {{ e.lng | number: '1.4-4' }}</div></div>
+                <div><div class="k">Accuracy</div><div class="v">±{{ e.accuracyM }} m</div></div>
+                <div><div class="k">Device time</div><div class="v">{{ e.capturedAt | date: 'd MMM, HH:mm:ss' }}</div></div>
+                <div><div class="k">Upload time</div><div class="v">{{ e.uploadedAt | date: 'd MMM, HH:mm:ss' }}</div></div>
+              </div>
+              @if (e.notes) {
+                <div class="note"><p class="eyebrow">Field notes</p>{{ e.notes }}</div>
+              }
+              @if (previous()?.decision; as pd) {
+                <div class="alert warn"><div><strong>Previous v{{ previous()!.version }} returned</strong>“{{ pd.remarks }}”</div></div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- AI findings -->
+        <div class="card stack">
+          <div class="d-head">
+            <div>
+              <h3 class="card-title">AI Findings</h3>
+              <p class="card-sub">{{ e.ai.model }} · Quality gate ≥ {{ gate }}%</p>
+            </div>
+            <span class="badge neutral">Inference</span>
+          </div>
+          <div class="score">
+            <div class="score-num" [class.pass]="e.ai.score >= gate">{{ e.ai.score }}<small>/100</small></div>
+            <div class="score-bar">
+              <span [style.width.%]="e.ai.score" [class.pass]="e.ai.score >= gate"></span>
+              <i [style.left.%]="gate"></i>
+            </div>
+          </div>
+          <ul class="checks">
+            @for (c of e.ai.checks; track c.label) {
+              <li>
+                <span class="ic" [class.ok]="c.passed">{{ c.passed ? '✓' : '✕' }}</span>
+                <span class="lbl">{{ c.label }}</span>
+                <span class="bar"><span [style.width.%]="c.confidence" [class.ok]="c.passed"></span></span>
+                <span class="mono pct">{{ c.confidence }}%</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <!-- Decision -->
+        <div class="card stack">
+          <h3 class="card-title">Decision</h3>
+          <textarea rows="3" placeholder="Remarks for the site engineer (required to return)"
+            [class.invalid]="remarksError()" [value]="remarks()"
+            (input)="remarks.set($any($event.target).value); remarksError.set(false)"></textarea>
+          @if (remarksError()) { <p class="err">Add remarks so the vendor knows what to fix.</p> }
+          <div class="actions">
+            <button class="btn danger" [disabled]="busy()" (click)="decide('Returned')">↺ Return with remarks</button>
+            <button class="btn success" [disabled]="busy()" (click)="decide('Approved')">✓ Verify milestone</button>
+          </div>
+          <p class="hint">Verifying releases {{ w.zoneName }} to the next vendor and records a simulated settlement.</p>
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <div class="card empty"><b>No evidence waiting for review</b>New uploads from site engineers appear here.</div>
+}
+
+@if (recent().length) {
+  <section class="card">
+    <h3 class="card-title">Recent decisions</h3>
+    <ul class="recent">
+      @for (r of recent(); track r.item.id + r.ev.version) {
+        <li>
+          <span [class]="'badge ' + (r.ev.decision!.outcome === 'Approved' ? 'success' : 'warn')">{{ r.ev.decision!.outcome === 'Approved' ? 'Verified' : 'Returned' }}</span>
+          <span class="mono">{{ r.item.id }} · v{{ r.ev.version }}</span>
+          <span class="txt">“{{ r.ev.decision!.remarks }}”</span>
+          <a [routerLink]="['/history', r.item.id]">History →</a>
+        </li>
+      }
+    </ul>
+  </section>
+}

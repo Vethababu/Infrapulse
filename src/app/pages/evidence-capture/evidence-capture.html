@@ -1,0 +1,120 @@
+@if (!item()) {
+  <div class="card empty"><b>Work item not found</b><a routerLink="/tasks">Back to My Tasks</a></div>
+} @else {
+  @let w = item()!;
+  <section class="card head">
+    <div class="head-top">
+      <div>
+        <p class="eyebrow">Site engineer for {{ w.vendorName }}</p>
+        <h2 class="card-title big">{{ w.activity }} <span class="mono id">{{ w.id }}</span></h2>
+        <p class="card-sub">{{ w.zoneName }} {{ w.pincode }}. Evidence is stored against this work item.</p>
+      </div>
+      <span [class]="'badge ' + tone[w.state]">{{ label[w.state] }}</span>
+    </div>
+    <app-step-tracker [state]="w.state" />
+  </section>
+
+  @if (!canCapture()) {
+    @if (w.state === 'EvidenceSubmitted' && latest(); as l) {
+      <section class="card submitted">
+        <img [src]="l.photoDataUrl" alt="Uploaded evidence photo" />
+        <div class="stack">
+          <div class="alert info"><div><strong>Uploaded · v{{ l.version }}</strong>Waiting for the quality inspector. You can't change it now.</div></div>
+          <div class="kv">
+            <div><div class="k">GPS</div><div class="v mono">{{ l.lat | number: '1.4-4' }}, {{ l.lng | number: '1.4-4' }}</div></div>
+            <div><div class="k">Accuracy</div><div class="v">±{{ l.accuracyM }} m</div></div>
+            <div><div class="k">Device time</div><div class="v">{{ l.capturedAt | date: 'd MMM, HH:mm:ss' }}</div></div>
+            <div><div class="k">Upload time</div><div class="v">{{ l.uploadedAt | date: 'd MMM, HH:mm:ss' }}</div></div>
+          </div>
+          <a class="btn ghost" [routerLink]="['/history', w.id]">View history</a>
+        </div>
+      </section>
+    } @else {
+      <div class="card empty">
+        <b>Evidence capture isn't open for this task</b>
+        @switch (w.state) {
+          @case ('Verified') { This milestone is already verified. }
+          @case ('Blocked') { This task is blocked by {{ w.blockingTaskId }}. }
+          @default { Start the work first from My Tasks. }
+        }
+        <p><a class="btn ghost" routerLink="/tasks">Go to My Tasks</a></p>
+      </div>
+    }
+  } @else {
+    @if (returnedRemarks()) {
+      <div class="alert warn"><div><strong>Returned by inspector · fix and re-capture</strong>“{{ returnedRemarks() }}”</div></div>
+    }
+
+    <div class="grid-2">
+      <!-- 1. Photo -->
+      <section class="card stack">
+        <div class="step-h"><span class="n">1</span><div><h3>Site photo</h3><p class="card-sub">Use the rear camera. Show the full work area.</p></div></div>
+
+        <input #cam type="file" accept="image/*" capture="environment" hidden (change)="onFile($event)" />
+
+        @if (photo()) {
+          <img class="preview" [src]="photo()" alt="Captured site photo preview" />
+          <div class="row">
+            <span class="chip">Device time · {{ photoTime() | date: 'd MMM, HH:mm:ss' }}</span>
+            <button class="btn ghost" (click)="cam.click()">↺ Retake</button>
+          </div>
+        } @else {
+          <button class="drop" (click)="cam.click()">
+            <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <b>Open camera</b>
+            <span>On a laptop this opens a file picker</span>
+          </button>
+        }
+        @if (photoError()) { <p class="err">{{ photoError() }}</p> }
+      </section>
+
+      <!-- 2. Location -->
+      <section class="card stack">
+        <div class="step-h"><span class="n">2</span><div><h3>GPS location</h3><p class="card-sub">Must be within {{ maxAcc }} m accuracy to submit.</p></div></div>
+
+        @switch (gpsState()) {
+          @case ('locating') { <div class="gps-box"><span class="pulse"></span> Getting your location…</div> }
+          @case ('ok') {
+            <div class="gps-box" [class.bad]="!gpsOk()">
+              <div class="kv">
+                <div><div class="k">Latitude</div><div class="v mono">{{ lat() | number: '1.5-5' }}</div></div>
+                <div><div class="k">Longitude</div><div class="v mono">{{ lng() | number: '1.5-5' }}</div></div>
+                <div><div class="k">Accuracy</div><div class="v">±{{ accuracy() }} m</div></div>
+              </div>
+              @if (!gpsOk()) { <p class="err">Accuracy is too low. Move to open sky and refresh.</p> }
+              @if (demoLocation()) { <span class="badge warn">Demo location</span> }
+            </div>
+          }
+          @case ('denied') { <div class="alert danger"><div><strong>Location blocked</strong>Allow location for this site in your browser settings, then refresh.</div></div> }
+          @case ('unavailable') { <div class="alert warn"><div><strong>No GPS fix</strong>Location isn't available on this device right now.</div></div> }
+        }
+        <div class="row">
+          <button class="btn ghost" (click)="locate()">⌖ Refresh location</button>
+          @if (gpsState() === 'denied' || gpsState() === 'unavailable' || !gpsOk()) {
+            <button class="btn ghost" (click)="useDemoLocation()">Use demo location</button>
+          }
+        </div>
+        <p class="hint">Camera and GPS on a phone need HTTPS (or localhost).</p>
+      </section>
+    </div>
+
+    <!-- 3. Notes + submit -->
+    <section class="card stack">
+      <div class="step-h"><span class="n">3</span><div><h3>Field notes</h3><p class="card-sub">Optional. What was done, depth, materials.</p></div></div>
+      <textarea rows="3" placeholder="e.g. Trench dug to 1.2 m along the east kerb" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
+
+      @if (submitError()) { <div class="alert danger"><div><strong>Upload failed</strong>{{ submitError() }}</div></div> }
+
+      <div class="submit-row">
+        <ul class="checks">
+          <li [class.ok]="photo()">{{ photo() ? '✓' : '○' }} Photo</li>
+          <li [class.ok]="gpsOk()">{{ gpsOk() ? '✓' : '○' }} GPS ≤ {{ maxAcc }} m</li>
+          <li class="ok">✓ Timestamp</li>
+        </ul>
+        <button class="btn" [disabled]="!ready()" (click)="submit()">
+          {{ submitting() ? 'Uploading…' : 'Submit evidence v' + nextVersion() }}
+        </button>
+      </div>
+    </section>
+  }
+}

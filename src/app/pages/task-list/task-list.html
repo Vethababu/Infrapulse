@@ -1,0 +1,87 @@
+<section class="card head">
+  <div>
+    <h2 class="card-title">Your work in Zone A</h2>
+    <p class="card-sub">Two vendors need the same road in a fixed order. The server decides who can start.</p>
+  </div>
+  <div class="legend">
+    <span class="badge success">Can start</span>
+    <span class="badge danger">Blocked</span>
+    <span class="badge warn">Needs action</span>
+  </div>
+</section>
+
+@if (loading()) {
+  <div class="list">
+    @for (i of [1, 2]; track i) { <div class="card skeleton"></div> }
+  </div>
+} @else if (error()) {
+  <div class="alert danger">
+    <div><strong>Network error</strong>{{ error() }}</div>
+    <button class="btn ghost" (click)="load()">Retry</button>
+  </div>
+} @else if (svc.items().length === 0) {
+  <div class="card empty"><b>No tasks assigned to you yet</b>New work appears here once the project manager assigns it.</div>
+} @else {
+  <div class="list">
+    @for (item of svc.items(); track item.id; let i = $index) {
+      <article class="card task" [class]="'card task t-' + tone[item.state]">
+        <header>
+          <span class="mono id">{{ item.id }}</span>
+          <span class="badge" [class]="'badge ' + tone[item.state]">{{ label[item.state] }}</span>
+        </header>
+
+        <div class="title-row">
+          <span class="order mono">{{ i + 1 }}</span>
+          <div>
+            <h3>{{ item.activity }}</h3>
+            <p class="meta">{{ item.vendorName }}, {{ item.zoneName }} {{ item.pincode }}</p>
+          </div>
+        </div>
+
+        <app-step-tracker [state]="item.state" [compact]="true" />
+
+        <div class="kv">
+          <div><div class="k">Planned</div><div class="v">{{ item.plannedStart | date: 'd MMM' }} → {{ item.plannedFinish | date: 'd MMM' }}</div></div>
+          <div><div class="k">Evidence</div><div class="v">{{ item.evidence.length ? 'v' + item.evidence.length : '—' }}</div></div>
+          <div><div class="k">Depends on</div><div class="v mono">{{ item.blockingTaskId ?? 'None' }}</div></div>
+        </div>
+
+        @if (item.blockingReason) {
+          <div class="alert danger"><div><strong>Dependency lock</strong>{{ item.blockingReason }}</div></div>
+        }
+        @if (item.state === 'ReworkRequired' && lastRemarks(item)) {
+          <div class="alert warn"><div><strong>Returned by inspector</strong>“{{ lastRemarks(item) }}”</div></div>
+        }
+        @if (item.state === 'EvidenceSubmitted') {
+          <div class="alert info"><div><strong>With inspector</strong>Evidence v{{ item.evidence.length }} is waiting for review.</div></div>
+        }
+        @if (item.state === 'Verified') {
+          <div class="alert success"><div><strong>Milestone verified</strong>Zone released to the next vendor.</div></div>
+        }
+
+        @if (svc.startMessages()[item.id]; as msg) {
+          <p class="server-msg" [class]="'server-msg ' + msg.tone" role="alert">
+            <span class="mono">{{ msg.tone === 'danger' ? 'HTTP 409' : 'HTTP 200' }}</span> {{ msg.text }}
+          </p>
+        }
+
+        <footer>
+          @if (item.state === 'NotStarted' || item.state === 'Blocked') {
+            <button class="btn" (click)="start(item)" [disabled]="startingId() === item.id">
+              {{ startingId() === item.id ? 'Starting…' : 'Start work' }}
+            </button>
+          }
+          @if (item.state === 'InProgress') {
+            <a class="btn" [routerLink]="['/evidence', item.id]">Capture evidence</a>
+          }
+          @if (item.state === 'ReworkRequired') {
+            <a class="btn" [routerLink]="['/evidence', item.id]">Upload v{{ item.evidence.length + 1 }}</a>
+          }
+          @if (item.evidence.length) {
+            <a class="btn ghost" [routerLink]="['/history', item.id]">History</a>
+          }
+        </footer>
+      </article>
+    }
+  </div>
+}
