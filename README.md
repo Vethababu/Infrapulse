@@ -15,6 +15,6 @@ Angular (PWA frontend MVP)
 - **GitHub Repository:** https://github.com/Vethababu/Infrapulse
 
 ---
-**Team Infraintellegence**
+**Team DevSpark**
 
 *Built for Virtusa Jatayu Season 6*
